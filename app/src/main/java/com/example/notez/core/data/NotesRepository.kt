@@ -43,6 +43,11 @@ interface NotesRepository {
     suspend fun updateNote(note: Note)
 
     /**
+     * Delete note from the data source
+     */
+    suspend fun deleteNote(note: Note)
+
+    /**
      * Update the strokes data of a note.
      */
     suspend fun updateNoteStrokes(noteId: Long, strokes: List<Stroke>, clientBrushFamilyId: String?)

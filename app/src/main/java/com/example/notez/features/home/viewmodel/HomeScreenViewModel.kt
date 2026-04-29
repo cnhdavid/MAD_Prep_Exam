@@ -132,17 +132,17 @@ class HomeScreenViewModel @Inject constructor(
     }
 
     fun deleteNote(noteToDelete: Note) {
-        try {
-            viewModelScope.launch {
-                // TODO add delete note functionality
+        viewModelScope.launch {
+            try {
+                noteRepository.deleteNote(noteToDelete)
                 if (_uiState.value.note.id == noteToDelete.id) {
                     clearSelection()
                 }
+            } catch (e: Exception) {
+                Log.e(TAG, "Error deleting note: ${e.message}")
+                _uiState.value =
+                    _uiState.value.copy(error = "Error deleting note: ${e.message}")
             }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error deleting note: ${e.message}")
-            _uiState.value =
-                _uiState.value.copy(error = "Error deleting note: ${e.message}")
         }
     }
 

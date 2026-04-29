@@ -40,7 +40,9 @@ class OfflineNotesRepository(
         return notesDao.addNote(note)
     }
 
-    override suspend fun updateNote(note: Note) = notesDao.updateNote(note)
+     override suspend fun updateNote(note: Note) = notesDao.updateNote(note)
+
+    override suspend fun deleteNote(note: Note) = notesDao.deleteNote(note)
 
     override suspend fun updateNoteStrokes(
         noteId: Long,
