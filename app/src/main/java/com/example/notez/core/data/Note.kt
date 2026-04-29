@@ -45,6 +45,8 @@ data class Note(
     val imageUriList: List<String>? = emptyList(),
     @ColumnInfo(name = "client_brush_family_id")
     val clientBrushFamilyId: String? = null,
+    @ColumnInfo(name = "created_at")
+    val createdAt: String? = null,
 ) : Parcelable
 
 enum class NoteType {

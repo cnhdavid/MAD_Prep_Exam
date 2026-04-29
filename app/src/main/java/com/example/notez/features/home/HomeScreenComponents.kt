@@ -227,19 +227,34 @@ private fun NoteItemContent(
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
-        Text(
-            text = note.title.ifBlank { stringResource(R.string.untitled_note) },
-            style = MaterialTheme.typography.titleMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-        )
-
         Row(
             verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+        ) {
+            Text(
+                text = note.title.ifBlank { stringResource(R.string.untitled_note) },
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            Spacer(Modifier.width(8.dp))
+            note.createdAt?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        Column(
             modifier = Modifier.padding(horizontal = 16.dp)
         ) {
+            NoteItemBody(note)
+            Spacer(Modifier.height(8.dp))
             if (!note.imageUriList.isNullOrEmpty()) {
                 note.imageUriList.forEach { imageUri ->
                     AsyncImage(
@@ -251,10 +266,9 @@ private fun NoteItemContent(
                         contentScale = ContentScale.Crop,
                         placeholder = painterResource(id = R.drawable.media)
                     )
-                    Spacer(Modifier.width(8.dp))
                 }
             }
-            NoteItemBody(note)
+
         }
     }
 }
@@ -542,6 +556,7 @@ fun NoteListPreview(
         Note(
             id = 1,
             title = "Favorite Note 1",
+            createdAt = "01.02.2026",
             text = "This is a favorite note.",
             isFavorite = true,
             type = NoteType.Text
