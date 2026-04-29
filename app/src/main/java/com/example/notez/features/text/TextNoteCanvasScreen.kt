@@ -47,6 +47,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -54,6 +55,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -152,7 +154,7 @@ fun TextNoteCanvasScreen(
     )
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun NoteCanvasContent(
     uiState: NotezUiState,
@@ -205,34 +207,49 @@ fun NoteCanvasContent(
         color = MaterialTheme.colorScheme.background
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .imePadding()
+            modifier = Modifier.fillMaxSize()
         ) {
-            NoteCanvasTopBar(
-                titleState = titleState,
-                onTitleChange = onTitleChange,
-                titleFocusRequester = titleFocusRequester,
-                onTitleFocusChanged = {
-                    if (it.isFocused)
-                        focusedFieldEnum = FocusedFieldEnum.Title
-                },
-                imagePickerLauncher = imagePickerLauncher,
-                isFavorite = uiState.note.isFavorite,
-                onToggleFavorite = onToggleFavorite,
-                onExit = onExit
+            TopAppBar(
+                title = { Text(stringResource(R.string.note)) },
+                actions = {
+                    IconButton(onClick = onExit) {
+                        Icon(
+                            painter = painterResource(R.drawable.close_24px),
+                            contentDescription = stringResource(R.string.exit)
+                        )
+                    }
+                }
             )
 
-            NoteCanvasBody(
-                note = uiState.note,
-                bodyState = bodyState,
-                onBodyChange = onBodyChange,
-                bodyFocusRequester = bodyFocusRequester,
-                onBodyFocusChanged = { if (it.isFocused) focusedFieldEnum = FocusedFieldEnum.Body },
-                onCreateShareableUri = onCreateShareableUri,
-            )
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .navigationBarsPadding()
+                    .imePadding()
+            ) {
+                NoteCanvasTopBar(
+                    titleState = titleState,
+                    onTitleChange = onTitleChange,
+                    titleFocusRequester = titleFocusRequester,
+                    onTitleFocusChanged = {
+                        if (it.isFocused)
+                            focusedFieldEnum = FocusedFieldEnum.Title
+                    },
+                    imagePickerLauncher = imagePickerLauncher,
+                    isFavorite = uiState.note.isFavorite,
+                    onToggleFavorite = onToggleFavorite,
+                    onExit = onExit
+                )
+
+                NoteCanvasBody(
+                    note = uiState.note,
+                    bodyState = bodyState,
+                    onBodyChange = onBodyChange,
+                    bodyFocusRequester = bodyFocusRequester,
+                    onBodyFocusChanged = { if (it.isFocused) focusedFieldEnum = FocusedFieldEnum.Body },
+                    onCreateShareableUri = onCreateShareableUri,
+                )
+            }
         }
     }
 }

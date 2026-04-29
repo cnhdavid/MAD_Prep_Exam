@@ -44,6 +44,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
@@ -66,6 +70,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
@@ -88,7 +93,8 @@ import com.example.notez.features.drawing.viewmodel.DrawingCanvasViewModel
 
 @OptIn(
     ExperimentalFoundationApi::class,
-    ExperimentalMaterial3WindowSizeClassApi::class
+    ExperimentalMaterial3WindowSizeClassApi::class,
+    ExperimentalMaterial3Api::class
 )
 @Composable
 fun DrawingCanvas(
@@ -132,16 +138,33 @@ fun DrawingCanvas(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .imePadding()
     ) {
-        DrawingCanvasTopBar(drawingCanvasViewModel)
-        DrawingCanvasContent(
-            drawingCanvasViewModel = drawingCanvasViewModel,
-            imagePickerLauncher = imagePickerLauncher,
-            onNavigateUp = navigateUp
+        TopAppBar(
+            title = { Text(stringResource(R.string.drawing)) },
+            actions = {
+                IconButton(onClick = navigateUp) {
+                    Icon(
+                        painter = painterResource(R.drawable.close_24px),
+                        contentDescription = stringResource(R.string.exit)
+                    )
+                }
+            }
         )
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .imePadding()
+        ) {
+            DrawingCanvasTopBar(drawingCanvasViewModel)
+            DrawingCanvasContent(
+                drawingCanvasViewModel = drawingCanvasViewModel,
+                imagePickerLauncher = imagePickerLauncher,
+                onNavigateUp = navigateUp
+            )
+        }
     }
 }
 
@@ -376,47 +399,64 @@ private fun DrawingSurfaceWithTarget(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Preview(showBackground = true)
 @Composable
 fun DrawingCanvasPreview() {
     NotezAppTheme {
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .imePadding()
+            modifier = Modifier.fillMaxSize()
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TextField(
-                    value = "Drawing Title",
-                    onValueChange = { },
-                    placeholder = { Text(text = stringResource(R.string.drawing_title)) },
-                    modifier = Modifier.weight(1f),
-                    singleLine = true,
-                )
-            }
-            Box(modifier = Modifier.fillMaxSize()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.LightGray),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("Drawing Surface")
-                }
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(8.dp)
-                        .background(
-                            MaterialTheme.colorScheme.surfaceVariant,
-                            shape = MaterialTheme.shapes.medium
+            TopAppBar(
+                title = { Text(stringResource(R.string.drawing)) },
+                actions = {
+                    IconButton(onClick = { }) {
+                        Icon(
+                            painter = painterResource(R.drawable.close_24px),
+                            contentDescription = stringResource(R.string.exit)
                         )
+                    }
+                }
+            )
+
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
+                    .imePadding()
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("Toolbox Placeholder", modifier = Modifier.padding(8.dp))
+                    TextField(
+                        value = "Drawing Title",
+                        onValueChange = { },
+                        placeholder = { Text(text = stringResource(R.string.drawing_title)) },
+                        modifier = Modifier.weight(1f),
+                        singleLine = true,
+                    )
+                }
+                Box(modifier = Modifier.fillMaxSize()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color.LightGray),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("Drawing Surface")
+                    }
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(8.dp)
+                            .background(
+                                MaterialTheme.colorScheme.surfaceVariant,
+                                shape = MaterialTheme.shapes.medium
+                            )
+                    ) {
+                        Text("Toolbox Placeholder", modifier = Modifier.padding(8.dp))
+                    }
                 }
             }
         }
