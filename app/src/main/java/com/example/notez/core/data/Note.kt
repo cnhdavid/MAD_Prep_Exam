@@ -47,6 +47,8 @@ data class Note(
     val clientBrushFamilyId: String? = null,
     @ColumnInfo(name = "created_at")
     val createdAt: String? = null,
+    @ColumnInfo(name = "last_modified_at")
+    val lastModifiedAt: String? = null,
 ) : Parcelable
 
 enum class NoteType {

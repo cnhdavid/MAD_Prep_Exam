@@ -76,6 +76,8 @@ import com.example.notez.core.data.Note
 import com.example.notez.core.data.NoteType
 import com.example.notez.core.ui.theme.NotezAppTheme
 import com.example.notez.features.drawing.DrawingDetailThumbnail
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 @Composable
 fun NoteList(
@@ -241,9 +243,10 @@ private fun NoteItemContent(
                 modifier = Modifier.weight(1f)
             )
             Spacer(Modifier.width(8.dp))
-            note.createdAt?.let {
+            val displayTimestamp = note.lastModifiedAt ?: note.createdAt
+            displayTimestamp?.let {
                 Text(
-                    text = it,
+                    text = formatTimestamp(it),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -270,6 +273,17 @@ private fun NoteItemContent(
             }
 
         }
+    }
+}
+
+private fun formatTimestamp(timestamp: String): String {
+    return try {
+        val inputFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
+        val outputFormat = SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.getDefault())
+        val date = inputFormat.parse(timestamp)
+        if (date != null) outputFormat.format(date) else timestamp
+    } catch (@Suppress("UNUSED_PARAMETER") e: Exception) {
+        timestamp
     }
 }
 
@@ -556,7 +570,8 @@ fun NoteListPreview(
         Note(
             id = 1,
             title = "Favorite Note 1",
-            createdAt = "01.02.2026",
+            createdAt = "2026-02-01T10:30:00",
+            lastModifiedAt = "2026-04-29T18:30:00",
             text = "This is a favorite note.",
             isFavorite = true,
             type = NoteType.Text

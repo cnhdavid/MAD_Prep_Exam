@@ -27,7 +27,7 @@ import com.example.notez.developer.brushdesigner.data.CustomBrushEntity
 
 @Database(
     entities = [Note::class, CustomBrushEntity::class],
-    version = 10,
+    version = 11,
     exportSchema = false
 )
 @TypeConverters(Converters::class)

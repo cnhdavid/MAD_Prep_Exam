@@ -24,6 +24,8 @@ import com.example.notez.core.ui.Converters
 import com.example.notez.features.drawing.CustomBrushes
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.Json
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 class OfflineNotesRepository(
     private val notesDao: NoteDao,
@@ -37,10 +39,23 @@ class OfflineNotesRepository(
     override fun getNoteStream(id: Long): Flow<Note?> = notesDao.getNote(id)
 
     override suspend fun addNote(note: Note): Long {
-        return notesDao.addNote(note)
+        val currentTimestamp = getCurrentTimestamp()
+        val noteWithTimestamps = note.copy(
+            createdAt = currentTimestamp,
+            lastModifiedAt = currentTimestamp
+        )
+        return notesDao.addNote(noteWithTimestamps)
     }
 
-     override suspend fun updateNote(note: Note) = notesDao.updateNote(note)
+    override suspend fun updateNote(note: Note) {
+        val updatedNote = note.copy(lastModifiedAt = getCurrentTimestamp())
+        notesDao.updateNote(updatedNote)
+    }
+
+    private fun getCurrentTimestamp(): String {
+        val formatter = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
+        return formatter.format(System.currentTimeMillis())
+    }
 
     override suspend fun deleteNote(note: Note) = notesDao.deleteNote(note)
 
@@ -56,7 +71,11 @@ class OfflineNotesRepository(
         val note = notesDao.getNoteById(noteId)
         if (note != null) {
             val updatedNote =
-                note.copy(strokesData = strokesJson, clientBrushFamilyId = clientBrushFamilyId)
+                note.copy(
+                    strokesData = strokesJson,
+                    clientBrushFamilyId = clientBrushFamilyId,
+                    lastModifiedAt = getCurrentTimestamp()
+                )
             notesDao.updateNote(updatedNote)
         }
     }
@@ -74,7 +93,7 @@ class OfflineNotesRepository(
         val note = notesDao.getNoteById(noteId)
         if (note != null) {
             val updatedNote = note.copy(isFavorite = !note.isFavorite)
-            notesDao.updateNote(updatedNote)
+            updateNote(updatedNote)
         }
     }
 
@@ -82,7 +101,7 @@ class OfflineNotesRepository(
         val note = notesDao.getNoteById(noteId)
         if (note != null) {
             val updatedNote = note.copy(imageUriList = imageUriList)
-            notesDao.updateNote(updatedNote)
+            updateNote(updatedNote)
         }
     }
 
